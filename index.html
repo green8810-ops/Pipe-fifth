@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GENBA PRO</title>
+<style>
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;background:#f3f5f7;color:#222}
+header{background:#111827;color:white;padding:18px;text-align:center}
+header h1{margin:0;font-size:28px}
+header p{margin:6px 0 0;color:#d1d5db;font-size:13px}
+.container{padding:16px;max-width:900px;margin:auto}
+.card{background:white;border-radius:16px;padding:16px;margin-bottom:16px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.menu{background:white;border-radius:16px;padding:18px 10px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.08);cursor:pointer}
+.menu:active{transform:scale(.97)}
+.icon{font-size:34px}
+.menu h3{margin:8px 0 4px;font-size:16px}
+.menu p{margin:0;color:#666;font-size:12px}
+.section{display:none}
+.section.active{display:block}
+input,textarea,select{width:100%;box-sizing:border-box;padding:13px;margin:7px 0 13px;border:1px solid #ccc;border-radius:10px;font-size:16px}
+button{width:100%;padding:14px;border:0;border-radius:10px;background:#2563eb;color:white;font-weight:bold;font-size:16px;margin:6px 0}
+.gray{background:#6b7280}
+.red{background:#dc2626}
+.green{background:#16a34a}
+.result{background:#f9fafb;padding:12px;border-radius:10px;margin-top:10px;white-space:pre-wrap;font-size:14px}
+.small{font-size:12px;color:#666}
+.badge{display:inline-block;background:#2563eb;color:white;border-radius:999px;padding:5px 12px;font-size:12px}
+.list-item{border-bottom:1px solid #eee;padding:10px 0;font-size:14px}
+footer{text-align:center;color:#888;font-size:12px;margin:25px 0}
+@media(min-width:700px){.grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>GENBA PRO</h1>
+<p>製造・溶接・加工現場向け 業務管理アプリ</p>
+</header>
+
+<div class="container">
+
+<div id="login" class="card">
+<h2>ログイン</h2>
+<p class="small">販売版ではFirebaseログインに変更できます。今はデモログインです。</p>
+<input id="loginCompany" placeholder="会社名">
+<input id="loginEmail" placeholder="メールアドレス">
+<button onclick="login()">ログインする</button>
+</div>
+
+<div id="app" style="display:none;">
+
+<div class="card">
+<h2 id="companyName">会社名</h2>
+<p id="userEmail" class="small"></p>
+<span class="badge">PROプラン</span>
+</div>
+
+<div id="home" class="grid">
+<div class="menu" onclick="openSec('estimate')"><div class="icon">🧾</div><h3>見積作成</h3><p>材料費・工賃から計算</p></div>
+<div class="menu" onclick="openSec('pipe')"><div class="icon">📏</div><h3>パイプ計算</h3><p>定尺から必要本数</p></div>
+<div class="menu" onclick="openSec('project')"><div class="icon">📁</div><h3>案件管理</h3><p>納期・メモ保存</p></div>
+<div class="menu" onclick="openSec('stock')"><div class="icon">🏭</div><h3>在庫管理</h3><p>材料在庫の記録</p></div>
+<div class="menu" onclick="openSec('photo')"><div class="icon">📷</div><h3>写真保存</h3><p>現場写真を保存</p></div>
+<div class="menu" onclick="openSec('setting')"><div class="icon">⚙️</div><h3>設定</h3><p>会社情報・データ</p></div>
+</div>
+
+<div id="estimate" class="section card">
+<h2>🧾 見積作成</h2>
+<input id="customer" placeholder="顧客名">
+<input id="work" placeholder="作業内容・品名">
+<input id="material" type="number" placeholder="材料費 円">
+<input id="labor" type="number" placeholder="工賃 円">
+<input id="qty" type="number" placeholder="数量">
+<button onclick="makeEstimate()">見積を作成・保存</button>
+<div id="estimateResult" class="result"></div>
+<h3>保存済み見積</h3>
+<div id="estimateList"></div>
+<button class="gray" onclick="back()">戻る</button>
+</div>
+
+<div id="pipe" class="section card">
+<h2>📏 パイプ定尺計算</h2>
+<input id="stockLength" type="number" placeholder="定尺長さ mm 例：5500">
+<textarea id="cutList" rows="7" placeholder="カット寸法を1行ずつ入力&#10;例：&#10;1200&#10;850&#10;600"></textarea>
+<button onclick="calcPipe()">計算する</button>
+<div id="pipeResult" class="result"></div>
+<button class="gray" onclick="back()">戻る</button>
+</div>
+
+<div id="project" class="section card">
+<h2>📁 案件管理</h2>
+<input id="projectNameInput" placeholder="案件名">
+<input id="delivery" type="date">
+<textarea id="memo" rows="4" placeholder="メモ・注意事項"></textarea>
+<button onclick="saveProject()">案件を保存</button>
+<div id="projectList"></div>
+<button class="gray" onclick="back()">戻る</button>
+</div>
+
+<div id="stock" class="section card">
+<h2>🏭 在庫管理</h2>
+<input id="stockName" placeholder="材料名 例：角パイプ 50×50">
+<input id="stockQty" type="number" placeholder="在庫数">
+<button onclick="saveStock()">在庫を保存</button>
+<div id="stockList"></div>
+<button class="gray" onclick="back()">戻る</button>
+</div>
+
+<div id="photo" class="section card">
+<h2>📷 写真保存</h2>
+<input type="file" accept="image/*" capture="environment" onchange="previewPhoto(event)">
+<div id="photoPreview" class="result">写真を選択してください</div>
+<button class="gray" onclick="back()">戻る</button>
+</div>
+
+<div id="setting" class="section card">
+<h2>⚙️ 設定</h2>
+<p class="small">データはこのスマホ・PC内に保存されます。</p>
+<button class="red" onclick="clearAll()">全データ削除</button>
+<button class="gray" onclick="logout()">ログアウト</button>
+<button class="gray" onclick="back()">戻る</button>
+</div>
+
+</div>
+</div>
+
+<footer>GENBA PRO Ver.1.0</footer>
+
+<script>
+let data = JSON.parse(localStorage.getItem("genbaProData")) || {
+  estimates: [],
+  projects: [],
+  stocks: []
+};
+
+function saveData(){
+  localStorage.setItem("genbaProData", JSON.stringify(data));
+}
+
+function login(){
+  const company = document.getElementById("loginCompany").value || "デモ会社";
+  const email = document.getElementById("loginEmail").value || "demo@example.com";
+  localStorage.setItem("genbaCompany", company);
+  localStorage.setItem("genbaEmail", email);
+  startApp();
+}
+
+function startApp(){
+  const company = localStorage.getItem("genbaCompany");
+  const email = localStorage.getItem("genbaEmail");
+  if(company){
+    document.getElementById("login").style.display="none";
+    document.getElementById("app").style.display="block";
+    document.getElementById("companyName").innerText=company;
+    document.getElementById("userEmail").innerText=email;
+    renderAll();
+  }
+}
+
+function logout(){
+  localStorage.removeItem("genbaCompany");
+  localStorage.removeItem("genbaEmail");
+  location.reload();
+}
+
+function openSec(id){
+  document.getElementById("home").style.display="none";
+  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+function back(){
+  document.getElementById("home").style.display="grid";
+  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+}
+
+function makeEstimate(){
+  const customer=document.getElementById("customer").value;
+  const work=document.getElementById("work").value;
+  const material=Number(document.getElementById("material").value||0);
+  const labor=Number(document.getElementById("labor").value||0);
+  const qty=Number(document.getElementById("qty").value||1);
+  const total=(material+labor)*qty;
+
+  const item={
+    date:new Date().toLocaleDateString(),
+    customer,work,material,labor,qty,total
+  };
+
+  data.estimates.unshift(item);
+  saveData();
+  renderEstimates();
+
+  document.getElementById("estimateResult").innerText =
+`見積作成完了
+
+顧客名：${customer}
+内容：${work}
+材料費：${material.toLocaleString()}円
+工賃：${labor.toLocaleString()}円
+数量：${qty}
+
+合計：${total.toLocaleString()}円`;
+}
+
+function calcPipe(){
+  const stock=Number(document.getElementById("stockLength").value);
+  const cuts=document.getElementById("cutList").value.split("\n").map(v=>Number(v.trim())).filter(v=>v>0);
+
+  if(!stock || cuts.length===0){
+    document.getElementById("pipeResult").innerText="定尺長さとカット寸法を入力してください。";
+    return;
+  }
+
+  cuts.sort((a,b)=>b-a);
+  let pipes=[];
+
+  cuts.forEach(cut=>{
+    let placed=false;
+    for(let pipe of pipes){
+      let used=pipe.reduce((a,b)=>a+b,0);
+      if(used+cut<=stock){
+        pipe.push(cut);
+        placed=true;
+        break;
+      }
+    }
+    if(!placed)pipes.push([cut]);
+  });
+
+  let result=`必要本数：${pipes.length}本\n\n`;
+  pipes.forEach((p,i)=>{
+    const used=p.reduce((a,b)=>a+b,0);
+    result+=`${i+1}本目：${p.join(" + ")} = ${used}mm / 残り ${stock-used}mm\n`;
+  });
+
+  document.getElementById("pipeResult").innerText=result;
+}
+
+function saveProject(){
+  const name=document.getElementById("projectNameInput").value;
+  const delivery=document.getElementById("delivery").value;
+  const memo=document.getElementById("memo").value;
+  data.projects.unshift({name,delivery,memo});
+  saveData();
+  renderProjects();
+}
+
+function saveStock(){
+  const name=document.getElementById("stockName").value;
+  const qty=document.getElementById("stockQty").value;
+  data.stocks.unshift({name,qty});
+  saveData();
+  renderStocks();
+}
+
+function previewPhoto(event){
+  const file=event.target.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    document.getElementById("photoPreview").innerHTML =
+      `<img src="${e.target.result}" style="max-width:100%;border-radius:12px;">`;
+  };
+  reader.readAsDataURL(file);
+}
+
+function renderEstimates(){
+  const el=document.getElementById("estimateList");
+  el.innerHTML="";
+  data.estimates.forEach(e=>{
+    el.innerHTML+=`<div class="list-item">
+    ${e.date} / ${e.customer}<br>
+    ${e.work}<br>
+    合計：${Number(e.total).toLocaleString()}円
+    </div>`;
+  });
+}
+
+function renderProjects(){
+  const el=document.getElementById("projectList");
+  el.innerHTML="";
+  data.projects.forEach(p=>{
+    el.innerHTML+=`<div class="list-item">
+    案件名：${p.name}<br>
+    納期：${p.delivery}<br>
+    メモ：${p.memo}
+    </div>`;
+  });
+}
+
+function renderStocks(){
+  const el=document.getElementById("stockList");
+  el.innerHTML="";
+  data.stocks.forEach(s=>{
+    el.innerHTML+=`<div class="list-item">
+    材料名：${s.name}<br>
+    在庫数：${s.qty}
+    </div>`;
+  });
+}
+
+function renderAll(){
+  renderEstimates();
+  renderProjects();
+  renderStocks();
+}
+
+function clearAll(){
+  if(confirm("本当に全データを削除しますか？")){
+    localStorage.removeItem("genbaProData");
+    location.reload();
+  }
+}
+
+startApp();
+</script>
+
+</body>
+</html>
